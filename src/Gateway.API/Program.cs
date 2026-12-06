@@ -13,10 +13,20 @@ builder.Services
   .AddAntiForgeryService()
   .AddCors(options =>
   {
-    options.AddDefaultPolicy(b => b
-      .AllowAnyOrigin()
-      .AllowAnyMethod()
-      .AllowAnyHeader());
+    options.AddPolicy("customPolicy", policy =>
+    {
+      policy.WithOrigins(
+          "http://localhost:5173"
+        )
+        .AllowAnyHeader()
+        .AllowAnyMethod()
+        .AllowCredentials();
+    });
+  })
+  .AddJwtAuthenticationWithCookie(configuration)
+  .AddAuthorization(options =>
+  {
+    options.AddPolicy("customAuthorizationPolicy", policy => { policy.RequireAuthenticatedUser(); });
   })
   .AddReverseProxy()
   .LoadFromConfig(configuration.GetSection("ReverseProxy"));
@@ -32,6 +42,9 @@ app.UseAntiforgery();
 app.UseHttpsRedirection();
 
 app.UseCors();
+
+app.UseAuthentication();
+app.UseAuthorization();
 app.MapReverseProxy();
 
 await app.RunAsync();
