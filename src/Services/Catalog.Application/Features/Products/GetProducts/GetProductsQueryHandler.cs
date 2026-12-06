@@ -35,10 +35,7 @@ public class GetProductsQueryHandler : IQueryHandler<GetProductsQuery, Result<IP
 
     IQueryable<GetProductsQueryFieldList> orderedQueryFieldLists = AppliedSortInQuery(queryFieldLists, request);
 
-    IQueryable<GetProductsQueryFieldList> paginatedQuery =
-      ApplyPaginationParameters(orderedQueryFieldLists, request);
-
-    return paginatedQuery;
+    return orderedQueryFieldLists;
   }
 
   private static async Task<PaginatedResult<GetProductsResponse>> RetrieveProductsWithPagination(
@@ -46,7 +43,12 @@ public class GetProductsQueryHandler : IQueryHandler<GetProductsQuery, Result<IP
     GetProductsRequest request)
 
   {
-    List<GetProductsResponse> items = await query.Select(p => new GetProductsResponse(
+    int totalItems = await query.CountAsync();
+
+    IQueryable<GetProductsQueryFieldList> paginatedQuery =
+      ApplyPaginationParameters(query, request);
+
+    List<GetProductsResponse> items = await paginatedQuery.Select(p => new GetProductsResponse(
         p.Title,
         p.Price,
         p.Currency,
@@ -63,16 +65,18 @@ public class GetProductsQueryHandler : IQueryHandler<GetProductsQuery, Result<IP
 
     bool hasNext = items.Count > request.PageSize;
 
-    return new PaginatedResult<GetProductsResponse>(items, items.Count, hasNext);
+    return new PaginatedResult<GetProductsResponse>(items, totalItems, hasNext);
   }
 
   private static IQueryable<GetProductsQueryFieldList> ApplyPaginationParameters(
     IQueryable<GetProductsQueryFieldList> query,
     GetProductsRequest request)
   {
+    int skipItems = ((request.PageNumber - 1) * request.PageSize);
+
     query = query
-      .Skip(request.PageNumber)
-      .Take(request.PageSize + 1);
+      .Skip(skipItems)
+      .Take(request.PageSize);
 
     return query;
   }
@@ -151,4 +155,5 @@ public class GetProductsQueryHandler : IQueryHandler<GetProductsQuery, Result<IP
 
     return query;
   }
+
 }
