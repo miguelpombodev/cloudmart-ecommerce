@@ -64,6 +64,9 @@ public class UserEntityConfiguration : IEntityTypeConfiguration<User>
       .OnDelete(DeleteBehavior.Cascade)
       .IsRequired();
 
+    builder.HasMany(u => u.UserAddresses).WithOne().HasForeignKey(ua => ua.UserId)
+      .OnDelete(DeleteBehavior.Cascade);
+
     builder.Metadata.FindNavigation(nameof(User.RefreshTokens))!.SetPropertyAccessMode(PropertyAccessMode.Field);
     builder.HasMany(u => u.RefreshTokens).WithOne().HasForeignKey(rt => rt.UserId).OnDelete(DeleteBehavior.Cascade);
 

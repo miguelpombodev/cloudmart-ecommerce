@@ -16,9 +16,16 @@ public sealed class User : Aggregate<Guid>
     Password = null!;
     Role = null!;
     UserAvatar = null!;
+    UserAddresses = [];
   }
 
-  private User(CompleteName name, Email email, Password? password, Role role, UserAvatar? userAvatar = null)
+  private User(
+    CompleteName name,
+    Email email,
+    Password? password,
+    Role role,
+    List<UserAddress> userAddresses,
+    UserAvatar? userAvatar = null)
   {
     Name = name;
     Email = email;
@@ -28,6 +35,7 @@ public sealed class User : Aggregate<Guid>
     UserAvatar = userAvatar;
     CreatedAt = DateTimeOffset.UtcNow;
     UpdatedAt = DateTimeOffset.UtcNow;
+    UserAddresses = userAddresses;
   }
 
   public CompleteName Name { get; private set; }
@@ -47,14 +55,19 @@ public sealed class User : Aggregate<Guid>
 
   public UserAvatar? UserAvatar { get; private set; }
 
+  public List<UserAddress> UserAddresses { get; private set; }
+
   public static User Create(
     CompleteName name,
     Email email,
     Password password,
     Role role,
+    List<UserAddress>? userAddresses = null,
     UserAvatar? userAvatar = null)
   {
-    var user = new User(name, email, password, role, userAvatar) { Id = Guid.NewGuid() };
+    userAddresses ??= [];
+
+    var user = new User(name, email, password, role, userAddresses, userAvatar) { Id = Guid.NewGuid() };
 
     return user;
   }
