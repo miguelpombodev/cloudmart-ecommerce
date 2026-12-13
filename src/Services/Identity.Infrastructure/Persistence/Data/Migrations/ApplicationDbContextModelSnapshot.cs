@@ -243,6 +243,72 @@ namespace Identity.Infrastructure.Persistence.Data.Migrations
                     b.ToTable("users", "identity");
                 });
 
+            modelBuilder.Entity("Identity.Domain.Entities.UserAddress", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("City")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("address_city");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("text");
+
+                    b.Property<bool>("IsPrimary")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(true)
+                        .HasColumnName("address_is_primary");
+
+                    b.Property<string>("Neighborhood")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("address_neighborhood");
+
+                    b.Property<int>("Number")
+                        .HasMaxLength(500)
+                        .HasColumnType("integer")
+                        .HasColumnName("address_number");
+
+                    b.Property<string>("Street")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("address_street");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("update_at");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ZipCode")
+                        .IsRequired()
+                        .HasMaxLength(8)
+                        .HasColumnType("character varying(8)")
+                        .HasColumnName("address_zipcode");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId")
+                        .IsUnique();
+
+                    b.ToTable("users_addresses", "identity");
+                });
+
             modelBuilder.Entity("Identity.Domain.Entities.UserAuthenticationProvider", b =>
                 {
                     b.Property<Guid>("Id")
@@ -417,6 +483,15 @@ namespace Identity.Infrastructure.Persistence.Data.Migrations
                     b.Navigation("Role");
                 });
 
+            modelBuilder.Entity("Identity.Domain.Entities.UserAddress", b =>
+                {
+                    b.HasOne("Identity.Domain.Entities.User", null)
+                        .WithMany("UserAddresses")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Identity.Domain.Entities.UserAuthenticationProvider", b =>
                 {
                     b.HasOne("Identity.Domain.Entities.User", null)
@@ -460,6 +535,8 @@ namespace Identity.Infrastructure.Persistence.Data.Migrations
             modelBuilder.Entity("Identity.Domain.Entities.User", b =>
                 {
                     b.Navigation("RefreshTokens");
+
+                    b.Navigation("UserAddresses");
 
                     b.Navigation("UserAuthenticationProviders");
 
