@@ -1,5 +1,6 @@
 using BuildingBlocks.Abstractions;
 using Carter;
+using Identity.Application.Features.Users.UpdateAvatar;
 using Identity.Application.Features.Users.UpdateUser;
 using MediatR;
 

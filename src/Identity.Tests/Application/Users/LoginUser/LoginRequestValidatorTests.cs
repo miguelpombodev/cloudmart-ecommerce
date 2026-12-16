@@ -1,27 +1,27 @@
 using FluentAssertions;
+using FluentValidation.Results;
 using Identity.Application.Features.Users.Login;
+using Microsoft.AspNetCore.Identity.Data;
 
-namespace Identity.Tests.Application.Users.Login;
+namespace Identity.Tests.Application.Users.LoginUser;
 
-public class LoginCommandValidatorTests
+public class LoginRequestValidatorTests
 {
-  private readonly LoginCommandValidator _validator;
+  private readonly LoginRequestValidator _validator;
 
-  public LoginCommandValidatorTests()
+  public LoginRequestValidatorTests()
   {
-    _validator = new LoginCommandValidator();
+    _validator = new LoginRequestValidator();
   }
 
   [Fact]
   public void Validate_WithValidCredentials_ShouldBeValid()
   {
     // Arrange
-    var command = new LoginCommand(
-      "john@test.com",
-      "Password@123!");
+    var request = new LoginRequest { Email = "john@test.com", Password = "Password@123!" };
 
     // Act
-    var result = _validator.Validate(command);
+    ValidationResult result = _validator.Validate(request);
 
     // Assert
     result.IsValid.Should().BeTrue();
@@ -32,18 +32,16 @@ public class LoginCommandValidatorTests
   public void Validate_WithEmptyEmail_ShouldBeInvalid()
   {
     // Arrange
-    var command = new LoginCommand(
-      string.Empty,
-      "Password@123!");
+    var request = new LoginRequest { Email = string.Empty, Password = "Password@123!" };
 
     // Act
-    var result = _validator.Validate(command);
+    ValidationResult result = _validator.Validate(request);
 
     // Assert
     result.IsValid.Should().BeFalse();
 
     result.Errors.Should().Contain(error =>
-      error.PropertyName == nameof(LoginCommand.Email) &&
+      error.PropertyName == nameof(LoginRequest.Email) &&
       error.ErrorMessage == "Email is required");
   }
 
@@ -51,18 +49,15 @@ public class LoginCommandValidatorTests
   public void Validate_WithInvalidEmail_ShouldBeInvalid()
   {
     // Arrange
-    var command = new LoginCommand(
-      "invalid-email",
-      "Password@123!");
-
+    var request = new LoginRequest { Email = "invalid-email", Password = "Password@123!" };
     // Act
-    var result = _validator.Validate(command);
+    ValidationResult result = _validator.Validate(request);
 
     // Assert
     result.IsValid.Should().BeFalse();
 
     result.Errors.Should().Contain(error =>
-      error.PropertyName == nameof(LoginCommand.Email) &&
+      error.PropertyName == nameof(LoginRequest.Email) &&
       error.ErrorMessage == "Email address is not valid");
   }
 
@@ -76,18 +71,16 @@ public class LoginCommandValidatorTests
     string email)
   {
     // Arrange
-    var command = new LoginCommand(
-      email,
-      "Password@123!");
+    var request = new LoginRequest { Email = email, Password = "Password@123!" };
 
     // Act
-    var result = _validator.Validate(command);
+    ValidationResult result = _validator.Validate(request);
 
     // Assert
     result.IsValid.Should().BeFalse();
 
     result.Errors.Should().Contain(error =>
-      error.PropertyName == nameof(LoginCommand.Email) &&
+      error.PropertyName == nameof(LoginRequest.Email) &&
       error.ErrorMessage == "Email address is not valid");
   }
 
@@ -100,16 +93,14 @@ public class LoginCommandValidatorTests
     string email)
   {
     // Arrange
-    var command = new LoginCommand(
-      email,
-      "Password@123!");
+    var request = new LoginRequest { Email = email, Password = "Password@123!" };
 
     // Act
-    var result = _validator.Validate(command);
+    ValidationResult result = _validator.Validate(request);
 
     // Assert
     result.Errors
-      .Where(error => error.PropertyName == nameof(LoginCommand.Email))
+      .Where(error => error.PropertyName == nameof(LoginRequest.Email))
       .Should()
       .BeEmpty();
   }
@@ -118,18 +109,16 @@ public class LoginCommandValidatorTests
   public void Validate_WithPasswordShorterThan8Characters_ShouldBeInvalid()
   {
     // Arrange
-    var command = new LoginCommand(
-      "john@test.com",
-      "1234567");
+    var request = new LoginRequest { Email = "john@test.com", Password = "1234567" };
 
     // Act
-    var result = _validator.Validate(command);
+    ValidationResult result = _validator.Validate(request);
 
     // Assert
     result.IsValid.Should().BeFalse();
 
     result.Errors.Should().ContainSingle(error =>
-      error.PropertyName == nameof(LoginCommand.Password) &&
+      error.PropertyName == nameof(LoginRequest.Password) &&
       error.ErrorMessage == "Password must have at least 8 characters");
   }
 
@@ -137,12 +126,9 @@ public class LoginCommandValidatorTests
   public void Validate_WithPasswordExactly8Characters_ShouldBeValid()
   {
     // Arrange
-    var command = new LoginCommand(
-      "john@test.com",
-      "12345678");
-
+    var request = new LoginRequest { Email = "john@test.com", Password = "1234567" };
     // Act
-    var result = _validator.Validate(command);
+    ValidationResult result = _validator.Validate(request);
 
     // Assert
     result.IsValid.Should().BeTrue();
@@ -156,16 +142,14 @@ public class LoginCommandValidatorTests
     string password)
   {
     // Arrange
-    var command = new LoginCommand(
-      "john@test.com",
-      password);
+    var request = new LoginRequest { Email = "john@test.com", Password = password };
 
     // Act
-    var result = _validator.Validate(command);
+    ValidationResult result = _validator.Validate(request);
 
     // Assert
     result.Errors.Should().ContainSingle(error =>
-      error.PropertyName == nameof(LoginCommand.Password) &&
+      error.PropertyName == nameof(LoginRequest.Password) &&
       error.ErrorMessage == "Password must have at least 8 characters");
   }
 
@@ -178,16 +162,14 @@ public class LoginCommandValidatorTests
     string password)
   {
     // Arrange
-    var command = new LoginCommand(
-      "john@test.com",
-      password);
+    var request = new LoginRequest { Email = "john@test.com", Password = password };
 
     // Act
-    var result = _validator.Validate(command);
+    ValidationResult result = _validator.Validate(request);
 
     // Assert
     result.Errors
-      .Where(error => error.PropertyName == nameof(LoginCommand.Password))
+      .Where(error => error.PropertyName == nameof(LoginRequest.Password))
       .Should()
       .BeEmpty();
   }
@@ -196,12 +178,10 @@ public class LoginCommandValidatorTests
   public void Validate_WithValidEmailAndShortPassword_ShouldOnlyReturnPasswordError()
   {
     // Arrange
-    var command = new LoginCommand(
-      "john@test.com",
-      "1234567");
+    var request = new LoginRequest { Email = "john@test.com", Password = "1234567" };
 
     // Act
-    var result = _validator.Validate(command);
+    ValidationResult result = _validator.Validate(request);
 
     // Assert
     result.IsValid.Should().BeFalse();
@@ -209,7 +189,7 @@ public class LoginCommandValidatorTests
     result.Errors.Should().ContainSingle();
 
     result.Errors.Should().Contain(error =>
-      error.PropertyName == nameof(LoginCommand.Password) &&
+      error.PropertyName == nameof(LoginRequest.Password) &&
       error.ErrorMessage == "Password must have at least 8 characters");
   }
 
@@ -217,12 +197,10 @@ public class LoginCommandValidatorTests
   public void Validate_WithInvalidEmailAndValidPassword_ShouldOnlyReturnEmailError()
   {
     // Arrange
-    var command = new LoginCommand(
-      "invalid-email",
-      "Password@123!");
+    var request = new LoginRequest { Email = "invalid-email", Password = "Password@123!" };
 
     // Act
-    var result = _validator.Validate(command);
+    ValidationResult result = _validator.Validate(request);
 
     // Assert
     result.IsValid.Should().BeFalse();
@@ -230,8 +208,7 @@ public class LoginCommandValidatorTests
     result.Errors.Should().ContainSingle();
 
     result.Errors.Should().Contain(error =>
-      error.PropertyName == nameof(LoginCommand.Email) &&
+      error.PropertyName == nameof(LoginRequest.Email) &&
       error.ErrorMessage == "Email address is not valid");
   }
 }
-

@@ -1,11 +1,12 @@
 using FluentValidation;
 using FluentValidation.Validators;
+using Microsoft.AspNetCore.Identity.Data;
 
 namespace Identity.Application.Features.Users.Login;
 
-public sealed class LoginCommandValidator : AbstractValidator<LoginCommand>
+public sealed class LoginRequestValidator : AbstractValidator<LoginRequest>
 {
-  public LoginCommandValidator()
+  public LoginRequestValidator()
   {
     RuleFor(x => x.Email)
       .NotEmpty().
