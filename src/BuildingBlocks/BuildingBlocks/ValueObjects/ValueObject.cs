@@ -1,4 +1,4 @@
-namespace BuildingBlocks.Abstractions;
+namespace BuildingBlocks.ValueObjects;
 
 public abstract class ValueObject : IEquatable<ValueObject>
 {

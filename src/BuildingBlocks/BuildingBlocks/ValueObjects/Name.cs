@@ -1,9 +1,9 @@
 using System.Text.RegularExpressions;
 using BuildingBlocks.Exceptions;
 
-namespace Catalog.Domain.ValueObject;
+namespace BuildingBlocks.ValueObjects;
 
-public sealed class Name : BuildingBlocks.Abstractions.ValueObject
+public sealed class Name : ValueObject
 {
 	private Name()
 	{
