@@ -1,5 +1,6 @@
 using BuildingBlocks.Domain;
 using BuildingBlocks.Exceptions;
+using BuildingBlocks.ValueObjects;
 using Catalog.Domain.ValueObject;
 
 namespace Catalog.Domain.Entities;
