@@ -88,7 +88,7 @@ public class GetInformationsQueryHandlerTests
     result.Value.Email.Should().Be(user.Email.Address);
 
     result.Value.HasAvatar.Should().BeFalse();
-    result.Value.AvatarUrl.Should().BeNull();
+    result.Value.Avatar.Should().BeNull();
 
     result.Value.Initials.Should().Be(user.Name.Initials);
     result.Value.CreatedAt.Should().Be(user.CreatedAt);
@@ -134,8 +134,8 @@ public class GetInformationsQueryHandlerTests
     result.Value.Email.Should().Be(user.Email.Address);
 
     result.Value.HasAvatar.Should().BeTrue();
-
-    result.Value.AvatarUrl.Should().Be(
+    result.Value.Avatar.Should().NotBeNull();
+    result.Value.Avatar?.Url.Should().Be(
       "https://storage.test/avatars/john.jpg");
 
     result.Value.Initials.Should().Be(user.Name.Initials);
