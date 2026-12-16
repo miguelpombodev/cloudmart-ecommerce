@@ -1,8 +1,8 @@
 using BuildingBlocks.Exceptions;
 
-namespace Catalog.Domain.ValueObject;
+namespace BuildingBlocks.ValueObjects;
 
-public sealed class Money : BuildingBlocks.Abstractions.ValueObject
+public sealed class Money : ValueObject
 {
   private Money()
   {

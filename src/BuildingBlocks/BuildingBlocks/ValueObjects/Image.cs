@@ -1,8 +1,8 @@
 using BuildingBlocks.Exceptions;
 
-namespace Catalog.Domain.ValueObject;
+namespace BuildingBlocks.ValueObjects;
 
-public sealed class Image : BuildingBlocks.Abstractions.ValueObject
+public sealed class Image : ValueObject
 {
   public string Url { get; }
   public string AltText { get; }
