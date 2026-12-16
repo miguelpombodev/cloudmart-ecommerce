@@ -20,4 +20,6 @@ public interface IUserRepository : IRepository<User, Guid>
   void UpdateRefreshToken(RefreshToken refreshToken);
   Task AddUserAvatar(UserAvatar userAvatar, CancellationToken ct);
   void UpdateUserAvatar(UserAvatar userAvatar, CancellationToken ct);
+
+  Task AddUserAddressAsync(UserAddress userAddress, CancellationToken ct);
 }

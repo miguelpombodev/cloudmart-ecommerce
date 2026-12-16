@@ -46,7 +46,7 @@ public sealed class UserAddress : Entity<Guid>
 
   public bool IsPrimary { get; set; }
 
-  public UserAddress Create(
+  public static UserAddress Create(
     Guid userId,
     string street,
     int number,
