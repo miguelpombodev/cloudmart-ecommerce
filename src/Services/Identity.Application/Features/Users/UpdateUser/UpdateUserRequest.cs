@@ -1,4 +1,4 @@
-namespace Cloudmart.Identity.Features.Users.UpdateUser;
+namespace Identity.Application.Features.Users.UpdateUser;
 
 /// <summary>
 ///

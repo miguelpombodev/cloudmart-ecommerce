@@ -2,9 +2,9 @@ using FluentValidation;
 
 namespace Identity.Application.Features.RefreshTokens.Rotation;
 
-public sealed class RefreshTokenRotationValidator : AbstractValidator<RefreshTokenRotationCommand>
+public sealed class RefreshTokenRotationRequestValidator : AbstractValidator<RefreshTokenRotationRequest>
 {
-  public RefreshTokenRotationValidator()
+  public RefreshTokenRotationRequestValidator()
   {
     RuleFor(x => x.OldRefreshToken)
       .NotEmpty()
