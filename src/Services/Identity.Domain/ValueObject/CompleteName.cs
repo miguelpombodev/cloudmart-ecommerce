@@ -3,7 +3,7 @@ using BuildingBlocks.Exceptions;
 
 namespace Identity.Domain.ValueObject;
 
-public class CompleteName : BuildingBlocks.Abstractions.ValueObject
+public class CompleteName : BuildingBlocks.ValueObjects.ValueObject
 {
   private CompleteName()
   {

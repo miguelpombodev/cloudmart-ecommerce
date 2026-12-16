@@ -2,7 +2,7 @@ using BuildingBlocks.Exceptions;
 
 namespace Catalog.Domain.ValueObject;
 
-public class Rate : BuildingBlocks.Abstractions.ValueObject
+public class Rate : BuildingBlocks.ValueObjects.ValueObject
 {
   public decimal Value { get; private set; }
 
