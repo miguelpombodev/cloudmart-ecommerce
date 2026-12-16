@@ -17,6 +17,7 @@ public class ApplicationDbContext : DbContext
 
   public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
   public DbSet<UserAvatar> UserAvatars => Set<UserAvatar>();
+  public DbSet<UserAddress> UserAddresses => Set<UserAddress>();
 
   protected override void OnModelCreating(ModelBuilder modelBuilder)
   {

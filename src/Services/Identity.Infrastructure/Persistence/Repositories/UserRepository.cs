@@ -20,6 +20,7 @@ public sealed class UserRepository : RepositoryBase<User, Guid, ApplicationDbCon
     return await _context.Users
       .Include(user => user.Role)
       .Include(user => user.UserAvatar)
+      .Include(user => user.UserAddresses)
       .AsNoTracking()
       .SingleOrDefaultAsync(user => user.Id == id, ct);
   }
@@ -50,7 +51,8 @@ public sealed class UserRepository : RepositoryBase<User, Guid, ApplicationDbCon
   }
 
   public async Task<User?> FindByEmail(string email, CancellationToken ct) =>
-    await _context.Users.Include(u => u.Role).AsNoTracking().FirstOrDefaultAsync(user => user.Email.Address == email, ct);
+    await _context.Users.Include(u => u.Role).AsNoTracking()
+      .FirstOrDefaultAsync(user => user.Email.Address == email, ct);
 
   public async Task<RefreshToken> AddRefreshToken(RefreshToken token, CancellationToken ct)
   {
@@ -70,4 +72,7 @@ public sealed class UserRepository : RepositoryBase<User, Guid, ApplicationDbCon
 
   public void UpdateUserAvatar(UserAvatar userAvatar, CancellationToken ct) =>
     _context.UserAvatars.Update(userAvatar);
+
+  public async Task AddUserAddressAsync(UserAddress userAddress, CancellationToken ct) =>
+    await _context.UserAddresses.AddAsync(userAddress, ct);
 }
