@@ -3,7 +3,7 @@ using BuildingBlocks.Exceptions;
 
 namespace Identity.Domain.ValueObject;
 
-public sealed class Email : BuildingBlocks.Abstractions.ValueObject
+public sealed class Email : BuildingBlocks.ValueObjects.ValueObject
 {
   private Email()
   {

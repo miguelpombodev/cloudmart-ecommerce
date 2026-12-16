@@ -3,7 +3,7 @@ using BuildingBlocks.Exceptions;
 
 namespace Identity.Domain.ValueObject;
 
-public sealed class Password : BuildingBlocks.Abstractions.ValueObject
+public sealed class Password : BuildingBlocks.ValueObjects.ValueObject
 {
   private Password()
   {

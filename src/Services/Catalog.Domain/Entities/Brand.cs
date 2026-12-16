@@ -1,4 +1,5 @@
 using BuildingBlocks.Domain;
+using BuildingBlocks.ValueObjects;
 using Catalog.Domain.ValueObject;
 
 namespace Catalog.Domain.Entities;
