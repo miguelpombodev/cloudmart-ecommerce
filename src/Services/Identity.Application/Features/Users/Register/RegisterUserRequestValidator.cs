@@ -1,4 +1,4 @@
-using BuildingBlocks.Security;
+using BuildingBlocks.Validators;
 using FluentValidation;
 using FluentValidation.Validators;
 
