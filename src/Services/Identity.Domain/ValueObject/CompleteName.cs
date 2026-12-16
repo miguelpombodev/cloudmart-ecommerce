@@ -1,5 +1,6 @@
 using System.Text.RegularExpressions;
 using BuildingBlocks.Exceptions;
+using BuildingBlocks.Validators;
 
 namespace Identity.Domain.ValueObject;
 
@@ -25,15 +26,13 @@ public class CompleteName : BuildingBlocks.ValueObjects.ValueObject
 
   public static CompleteName Create(string firstName, string lastName)
   {
-    string nameStartedWithNumberRegexPattern = @"^\d";
-
     if (string.IsNullOrWhiteSpace(firstName) || string.IsNullOrWhiteSpace(lastName))
     {
       throw new DomainException("First and Last Names must have any value");
     }
 
-    if (Regex.IsMatch(firstName, nameStartedWithNumberRegexPattern) ||
-        Regex.IsMatch(lastName, nameStartedWithNumberRegexPattern))
+    if (Regex.IsMatch(firstName, StringsValidators.NameStartedWithNumberRegex) ||
+        Regex.IsMatch(lastName, StringsValidators.NameStartedWithNumberRegex))
     {
       throw new DomainException("First and Last Names must not start with any number");
     }
