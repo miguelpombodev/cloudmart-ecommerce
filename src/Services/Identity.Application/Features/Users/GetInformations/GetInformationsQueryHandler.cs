@@ -1,7 +1,9 @@
 using BuildingBlocks.Abstractions;
 using BuildingBlocks.CQRS;
+using BuildingBlocks.ValueObjects;
 using Identity.Application.Abstractions.Repositories;
 using Identity.Domain.Entities;
+using Identity.Domain.ValueObject;
 using Polly;
 using Polly.Registry;
 
@@ -29,7 +31,7 @@ public sealed class GetInformationsQueryHandler : IQueryHandler<GetInformationsQ
   {
     User? checkUser = await _databasePipeline.ExecuteAsync(async ct => await _repository.FindByIdAsync(
         request.userId, ct
-      )
+      ), cancellationToken
     );
 
     if (checkUser is null)
@@ -44,12 +46,19 @@ public sealed class GetInformationsQueryHandler : IQueryHandler<GetInformationsQ
 
   private static GetInformationsResponse CreateResponse(User user)
   {
+    UserAvatar? avatar = user.UserAvatar;
+    Image? image = avatar is null ? null : Image.Create(avatar.AvatarUrl, avatar.AvatarImageName, true);
+
+
     var response = new GetInformationsResponse(
       user.Name.ToString(),
       user.Email.Address,
       user.UserAvatar is not null,
-      user.UserAvatar?.AvatarUrl,
+      image,
       user.Name.Initials,
+      user.UserAddresses.Select(address => Address.Create(
+        address.Street, address.Number, address.Neighborhood, address.City, address.ZipCode, address.IsPrimary
+      )).ToList(),
       user.CreatedAt);
 
     return response;

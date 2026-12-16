@@ -1,3 +1,4 @@
+using BuildingBlocks.ValueObjects;
 using Catalog.Domain.ValueObject;
 
 namespace Catalog.Application.Features.Products.GetProducts;

@@ -36,7 +36,7 @@ public sealed class GetInformationsEndpoint : ICarterModule
             title: result.Error.InternalCode);
         }
 
-        GetInformationsResponse response = result.Value.Adapt<GetInformationsResponse>();
+        GetInformationsResponse response = result.Value;
 
         return Results.Ok(response);
       })
