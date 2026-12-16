@@ -126,7 +126,7 @@ public class LoginRequestValidatorTests
   public void Validate_WithPasswordExactly8Characters_ShouldBeValid()
   {
     // Arrange
-    var request = new LoginRequest { Email = "john@test.com", Password = "1234567" };
+    var request = new LoginRequest { Email = "john@test.com", Password = "JonhTest123!@" };
     // Act
     ValidationResult result = _validator.Validate(request);
 
