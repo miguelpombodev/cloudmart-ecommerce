@@ -1,19 +1,22 @@
 using System.Text;
 using System.Text.Json;
 using BuildingBlocks.Options;
+using BuildingBlocks.Security.Cookies;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Tokens;
 
-namespace BuildingBlocks.Extensions.Infrastructure;
+namespace BuildingBlocks.Security.Authentication.Extensions;
 
 public static class AuthenticationServices
 {
-  public static IServiceCollection AddJwtAuthenticationWithCookie(this IServiceCollection services, IConfiguration configuration)
+  public static IServiceCollection AddJwtAuthenticationWithCookie(
+    this IServiceCollection services,
+    IConfiguration configuration)
   {
-     services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
       .AddJwtBearer(options =>
       {
         JwtOptions jwtOptions =
@@ -21,25 +24,14 @@ public static class AuthenticationServices
             .GetSection(JwtOptions.SectionName)
             .Get<JwtOptions>()!;
 
-        options.TokenValidationParameters = new TokenValidationParameters
-        {
-          ValidateIssuer = true,
-          ValidateAudience = true,
-          ValidateLifetime = true,
-          ValidateIssuerSigningKey = true,
-          ValidIssuer = jwtOptions.Issuer,
-          ValidAudience = jwtOptions.Audience,
-          IssuerSigningKey = new SymmetricSecurityKey(
-            Encoding.UTF8.GetBytes(jwtOptions.SecretKey)),
-          ClockSkew = TimeSpan.FromSeconds(30)
-        };
+        options.TokenValidationParameters = BuildTokenValidationParameters(jwtOptions);
 
         options.Events = new JwtBearerEvents
         {
           OnMessageReceived = context =>
           {
             context.Token =
-              context.Request.Cookies["access_token"];
+              context.Request.Cookies[AuthCookies.AccessToken];
 
             return Task.CompletedTask;
           },
@@ -77,6 +69,21 @@ public static class AuthenticationServices
           }
         };
       });
+
     return services;
   }
+
+  private static TokenValidationParameters BuildTokenValidationParameters(JwtOptions jwtOptions) =>
+    new()
+    {
+      ValidateIssuer = true,
+      ValidateAudience = true,
+      ValidateLifetime = true,
+      ValidateIssuerSigningKey = true,
+      ValidIssuer = jwtOptions.Issuer,
+      ValidAudience = jwtOptions.Audience,
+      IssuerSigningKey = new SymmetricSecurityKey(
+        Encoding.UTF8.GetBytes(jwtOptions.SecretKey)),
+      ClockSkew = TimeSpan.FromSeconds(30)
+    };
 }

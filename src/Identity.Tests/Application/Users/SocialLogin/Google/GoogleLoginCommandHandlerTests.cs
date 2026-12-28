@@ -1,6 +1,6 @@
 using BuildingBlocks.Abstractions;
-using BuildingBlocks.Authorization;
-using BuildingBlocks.Infrastructure;
+using BuildingBlocks.Infrastructure.Persistence;
+using BuildingBlocks.Security.Authorization;
 using FluentAssertions;
 using Identity.Application.Abstractions.Auth;
 using Identity.Application.Abstractions.Repositories;

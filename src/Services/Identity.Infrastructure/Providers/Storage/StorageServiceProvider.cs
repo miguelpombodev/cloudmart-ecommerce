@@ -1,5 +1,4 @@
 using Azure;
-using Azure.Identity;
 using Azure.Storage;
 using Azure.Storage.Blobs;
 using Azure.Storage.Blobs.Models;
@@ -13,33 +12,32 @@ namespace Identity.Infrastructure.Providers.Storage;
 
 public sealed class StorageServiceProvider : IStorageProvider
 {
-  private readonly ILogger<StorageServiceProvider> _logger;
-
-  private readonly BlobServiceClient _client;
-
   private const string ContainerName = "uploaded-users-avatars";
 
   private const string ImageContentType = "image/png";
 
+  private readonly BlobServiceClient _client;
+
+  private readonly ILogger<StorageServiceProvider> _logger;
+
   public StorageServiceProvider(ILogger<StorageServiceProvider> logger, IOptions<StorageProvider> options)
   {
     StorageProvider storageProviderValues = options.Value;
-    BlobClientOptions blobClientOptions = new BlobClientOptions { Retry = { MaxRetries = 3, } };
+    var blobClientOptions = new BlobClientOptions { Retry = { MaxRetries = 3 } };
 
     _logger = logger;
 
     var credentials =
       new StorageSharedKeyCredential(storageProviderValues.AccountName, storageProviderValues.AccountKey);
 
-    _client = new
-    (
+    _client = new BlobServiceClient(
       new Uri(storageProviderValues.StorageUrl),
       credentials,
       blobClientOptions
     );
   }
 
-  public async Task<StorageUploadResponseDto> UploadImage(IFormFile file, CancellationToken ct)
+  public async Task<StorageUploadResponseDto> UploadImage(FileType type, IFormFile file, CancellationToken ct)
   {
     string newFileName = NormalizeImageFileName();
 
@@ -49,7 +47,7 @@ public sealed class StorageServiceProvider : IStorageProvider
       "Accessing Azure Blob Container [{BlobContainerName}]",
       blobContainerClient.Name.ToUpperInvariant());
 
-    BlobClient client =  RetrieveBlobClient(newFileName, blobContainerClient);
+    BlobClient client = RetrieveBlobClient(newFileName, blobContainerClient);
 
     _logger.LogInformation(
       "Create Blob client for file renamed as {BlobName}, and start to uploaded it",

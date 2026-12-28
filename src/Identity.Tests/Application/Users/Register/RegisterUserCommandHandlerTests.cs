@@ -1,5 +1,5 @@
 using BuildingBlocks.Abstractions;
-using BuildingBlocks.Infrastructure;
+using BuildingBlocks.Infrastructure.Persistence;
 using Cloudmart.Contracts.Messaging.Interfaces.Notifications;
 using FluentAssertions;
 using Identity.Application.Abstractions.Repositories;

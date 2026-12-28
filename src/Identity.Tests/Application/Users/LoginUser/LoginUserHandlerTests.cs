@@ -1,5 +1,5 @@
 using BuildingBlocks.Abstractions;
-using BuildingBlocks.Infrastructure;
+using BuildingBlocks.Infrastructure.Persistence;
 using FluentAssertions;
 using Identity.Application.Abstractions.Auth;
 using Identity.Application.Abstractions.Repositories;

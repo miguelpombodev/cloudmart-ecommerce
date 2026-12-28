@@ -1,28 +1,27 @@
-using BuildingBlocks.Infrastructure;
-using Identity.Infrastructure.Exceptions;
+using BuildingBlocks.Infrastructure.Persistence.Exceptions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Npgsql;
 
-namespace Identity.Infrastructure.Persistence;
+namespace BuildingBlocks.Infrastructure.Persistence;
 
-public sealed class UnitOfWork : IUnitOfWork
+public sealed class UnitOfWork<TContext> : IUnitOfWork where TContext : DbContext
 {
-  private readonly ApplicationDbContext _context;
+  private readonly TContext _context;
 
-  private readonly ILogger<UnitOfWork> _logger;
+  private readonly ILogger<UnitOfWork<TContext>> _logger;
 
-  public UnitOfWork(ApplicationDbContext context, ILogger<UnitOfWork> logger)
+  public UnitOfWork(TContext context, ILogger<UnitOfWork<TContext>> logger)
   {
     _context = context;
     _logger = logger;
   }
 
-  public Task<int> SaveChangesAsync(CancellationToken ct = default)
+  public async Task<int> SaveChangesAsync(CancellationToken ct = default)
   {
     try
     {
-      return _context.SaveChangesAsync(ct);
+      return await _context.SaveChangesAsync(ct);
     }
     catch (DbUpdateConcurrencyException e)
     {
@@ -37,6 +36,7 @@ public sealed class UnitOfWork : IUnitOfWork
     catch (DbUpdateException ex) when (ex.InnerException is PostgresException { SqlState: "23505" })
     {
       _logger.LogCritical("Duplicate entry detected during retry for {Entries}", ex.Entries);
+
       throw new DbException("An error occurred while persisting data");
     }
 
@@ -47,6 +47,7 @@ public sealed class UnitOfWork : IUnitOfWork
         "[CRITICAL] There was an error when trying to saving any data in context - Message: {ErrorMessage} Trace: {ErrorTrace}",
         ex.Message,
         ex.StackTrace);
+
       throw new DbException("An error occurred while persisting data");
     }
   }

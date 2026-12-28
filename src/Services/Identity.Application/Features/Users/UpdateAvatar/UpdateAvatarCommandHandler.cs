@@ -1,6 +1,6 @@
 using BuildingBlocks.Abstractions;
 using BuildingBlocks.CQRS;
-using BuildingBlocks.Infrastructure;
+using BuildingBlocks.Infrastructure.Persistence;
 using BuildingBlocks.Infrastructure.Providers.Storage;
 using Identity.Application.Abstractions.Repositories;
 using Identity.Domain.Entities;
@@ -12,11 +12,11 @@ namespace Identity.Application.Features.Users.UpdateAvatar;
 
 public sealed class UpdateAvatarCommandHandler : ICommandHandler<UpdateAvatarCommand, Result<UpdateAvatarResponse>>
 {
+  private readonly ResiliencePipeline _databasePipeline;
+
   private readonly ILogger<UpdateAvatarCommandHandler> _logger;
 
   private readonly IUserRepository _repository;
-
-  private readonly ResiliencePipeline _databasePipeline;
 
   private readonly ResiliencePipeline _storagePipeline;
 
@@ -62,6 +62,7 @@ public sealed class UpdateAvatarCommandHandler : ICommandHandler<UpdateAvatarCom
 
     StorageUploadResponseDto uploadedImage = await _storagePipeline.ExecuteAsync(async ct =>
       await _storageProvider.UploadImage(
+        FileType.Image,
         request.File,
         ct
       )

@@ -1,6 +1,6 @@
 using BuildingBlocks.Abstractions;
 using BuildingBlocks.CQRS;
-using BuildingBlocks.Infrastructure;
+using BuildingBlocks.Infrastructure.Persistence;
 using Identity.Application.Abstractions.Auth;
 using Identity.Application.Abstractions.Repositories;
 using Identity.Domain.Entities;
@@ -12,13 +12,13 @@ namespace Identity.Application.Features.Users.Login;
 
 public sealed class LoginCommandHandler : ICommandHandler<LoginCommand, Result<LoginResponse>>
 {
+  private readonly ResiliencePipeline _databasePipeline;
+
   private readonly ILogger<LoginCommandHandler> _logger;
 
   private readonly IUserRepository _repository;
 
   private readonly ITokenService _tokenService;
-
-  private readonly ResiliencePipeline _databasePipeline;
 
   private readonly IUnitOfWork _uow;
 

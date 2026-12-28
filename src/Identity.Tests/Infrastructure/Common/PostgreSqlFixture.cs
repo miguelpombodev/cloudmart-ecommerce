@@ -1,4 +1,4 @@
-using BuildingBlocks.Authorization;
+using BuildingBlocks.Security.Authorization;
 using Identity.Domain.Entities;
 using Identity.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Hosting;
