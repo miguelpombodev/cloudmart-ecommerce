@@ -1,4 +1,5 @@
 using BuildingBlocks.Abstractions;
+using BuildingBlocks.Security.Cookies;
 using Carter;
 using Identity.Application.Features.Users.Login;
 using Identity.Application.Features.Users.Register;
@@ -39,13 +40,7 @@ public sealed class LoginEndpoint : ICarterModule
 
         LoginResponse response = result.Value.Adapt<LoginResponse>();
 
-        httpContext.Response.Cookies.Append(
-          "access_token",
-          response.AccessToken,
-          new CookieOptions
-          {
-            HttpOnly = true, Secure = true, SameSite = SameSiteMode.Lax, Expires = response.ExpiresAt,
-          });
+        AuthCookies.SetAccessToken(httpContext.Response, response.AccessToken, response.ExpiresAt);
 
         return Results.Ok(new { response.RefreshToken });
       })

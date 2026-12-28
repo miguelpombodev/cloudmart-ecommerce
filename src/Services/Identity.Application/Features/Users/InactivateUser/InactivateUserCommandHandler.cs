@@ -1,6 +1,6 @@
 using BuildingBlocks.Abstractions;
 using BuildingBlocks.CQRS;
-using BuildingBlocks.Infrastructure;
+using BuildingBlocks.Infrastructure.Persistence;
 using Identity.Application.Abstractions.Repositories;
 using Identity.Domain.Entities;
 using MediatR;
@@ -12,13 +12,13 @@ namespace Identity.Application.Features.Users.InactivateUser;
 
 public sealed class InactivateUserCommandHandler : ICommandHandler<InactivateUserCommand, Result<Unit>>
 {
+  private readonly ResiliencePipeline _databasePipeline;
+
   private readonly ILogger<InactivateUserCommandHandler> _logger;
 
   private readonly IUserRepository _repository;
 
   private readonly IUnitOfWork _unitOfWork;
-
-  private readonly ResiliencePipeline _databasePipeline;
 
   public InactivateUserCommandHandler(
     IUserRepository repository,

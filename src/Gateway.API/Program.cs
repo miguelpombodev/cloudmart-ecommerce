@@ -1,5 +1,8 @@
 using BuildingBlocks.Extensions.API;
 using BuildingBlocks.Extensions.Infrastructure;
+using BuildingBlocks.Security.AntiForgery.Extensions;
+using BuildingBlocks.Security.Authentication.Extensions;
+using BuildingBlocks.Security.Authorization.Extensions;
 
 WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 

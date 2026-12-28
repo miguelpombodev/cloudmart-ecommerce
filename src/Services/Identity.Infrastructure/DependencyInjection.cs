@@ -1,11 +1,8 @@
-using BuildingBlocks.Authorization;
 using BuildingBlocks.Extensions.Infrastructure;
-using BuildingBlocks.Infrastructure;
 using BuildingBlocks.Infrastructure.Providers.Storage;
 using BuildingBlocks.Options;
 using Identity.Application.Abstractions.Auth;
 using Identity.Application.Abstractions.Repositories;
-using Identity.Infrastructure.Persistence;
 using Identity.Infrastructure.Persistence.Repositories;
 using Identity.Infrastructure.Providers;
 using Identity.Infrastructure.Providers.Identity;
@@ -29,7 +26,6 @@ public static class DependencyInjection
   {
     services.AddScoped<IUserRepository, UserRepository>();
     services.AddScoped<IRoleRepository, RoleRepository>();
-    services.AddScoped<IUnitOfWork, UnitOfWork>();
 
     return services;
   }
@@ -54,33 +50,6 @@ public static class DependencyInjection
     return services;
   }
 
-  public static IServiceCollection AddAuthenticationWithPolicies(
-    this IServiceCollection services,
-    IWebHostEnvironment environment)
-  {
-    bool isProduction = environment.IsProduction();
-
-    services.AddAuthorization(options =>
-    {
-      options.DefaultPolicy = new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build();
-
-      options.AddPolicy(Policies.AdminOnly, policy => policy.RequireRole(nameof(RoleType.Admin)));
-      options.AddPolicy(Policies.CatalogManagement, policy => policy.RequireRole("Admin", "Manager", "Seller"));
-
-      options.AddPolicy(
-        Policies.VerifiedSeller,
-        policy => policy.RequireRole(nameof(RoleType.Seller)).RequireClaim("email_verified", "true"));
-
-      if (isProduction)
-      {
-        options.FallbackPolicy = new AuthorizationPolicyBuilder()
-          .RequireAuthenticatedUser()
-          .Build();
-      }
-    });
-
-    return services;
-  }
 
   public static IServiceCollection AddProviderOptions(this IServiceCollection services, IConfiguration configuration)
   {

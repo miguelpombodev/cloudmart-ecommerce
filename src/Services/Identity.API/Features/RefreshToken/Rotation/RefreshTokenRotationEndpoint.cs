@@ -1,4 +1,5 @@
 using BuildingBlocks.Abstractions;
+using BuildingBlocks.Security.Cookies;
 using Carter;
 using Identity.Application.Features.RefreshTokens.Rotation;
 using Identity.Application.Features.Users.Login;
@@ -21,7 +22,7 @@ public class RefreshTokenRotationEndpoint : ICarterModule
         HttpContext context,
         CancellationToken ct) =>
       {
-        string? accessToken = context.Request.Cookies["access_token"];
+        string? accessToken = AuthCookies.RetrieveAcessTokenFromCookie(context.Request);
 
         if (string.IsNullOrWhiteSpace(accessToken))
         {
@@ -42,13 +43,7 @@ public class RefreshTokenRotationEndpoint : ICarterModule
 
         LoginResponse response = result.Value.Adapt<LoginResponse>();
 
-        context.Response.Cookies.Append(
-          "access_token",
-          response.AccessToken,
-          new CookieOptions
-          {
-            HttpOnly = true, Secure = true, SameSite = SameSiteMode.Lax, Expires = DateTimeOffset.UtcNow.AddMinutes(2),
-          });
+        AuthCookies.SetAccessToken(context.Response, response.AccessToken, response.ExpiresAt);
 
         return Results.Ok(response);
       })

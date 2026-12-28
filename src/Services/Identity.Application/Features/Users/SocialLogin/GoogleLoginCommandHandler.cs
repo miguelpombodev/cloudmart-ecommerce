@@ -1,7 +1,7 @@
 using BuildingBlocks.Abstractions;
-using BuildingBlocks.Authorization;
 using BuildingBlocks.CQRS;
-using BuildingBlocks.Infrastructure;
+using BuildingBlocks.Infrastructure.Persistence;
+using BuildingBlocks.Security.Authorization;
 using Identity.Application.Abstractions.Auth;
 using Identity.Application.Abstractions.Repositories;
 using Identity.Application.Features.Users.Login;
@@ -15,6 +15,8 @@ namespace Identity.Application.Features.Users.SocialLogin;
 
 public sealed class GoogleLoginCommandHandler : ICommandHandler<GoogleLoginCommand, Result<LoginResponse>>
 {
+  private readonly ResiliencePipeline _databasePipeline;
+
   private readonly IExternalIdentityProvider _googleProvider;
 
   private readonly ILogger<GoogleLoginCommandHandler> _logger;
@@ -22,8 +24,6 @@ public sealed class GoogleLoginCommandHandler : ICommandHandler<GoogleLoginComma
   private readonly IUserRepository _repository;
 
   private readonly IRoleRepository _roleRepository;
-
-  private readonly ResiliencePipeline _databasePipeline;
 
   private readonly ITokenService _tokenService;
 

@@ -1,8 +1,8 @@
 using BuildingBlocks.Abstractions;
-using BuildingBlocks.Authorization;
 using BuildingBlocks.CQRS;
 using BuildingBlocks.Events.Notifications.Factories.WelcomeEmail;
-using BuildingBlocks.Infrastructure;
+using BuildingBlocks.Infrastructure.Persistence;
+using BuildingBlocks.Security.Authorization;
 using Identity.Application.Abstractions.Repositories;
 using Identity.Domain.Entities;
 using Identity.Domain.ValueObject;

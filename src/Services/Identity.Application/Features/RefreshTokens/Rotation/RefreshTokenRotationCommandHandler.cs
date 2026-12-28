@@ -1,6 +1,6 @@
 using BuildingBlocks.Abstractions;
 using BuildingBlocks.CQRS;
-using BuildingBlocks.Infrastructure;
+using BuildingBlocks.Infrastructure.Persistence;
 using Identity.Application.Abstractions.Auth;
 using Identity.Application.Abstractions.Repositories;
 using Identity.Domain.Entities;

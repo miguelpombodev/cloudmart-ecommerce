@@ -1,8 +1,8 @@
 using Microsoft.Extensions.DependencyInjection;
 
-namespace BuildingBlocks.Extensions.Infrastructure;
+namespace BuildingBlocks.Security.AntiForgery.Extensions;
 
-public static class SecurityServices
+public static class AntiForgeryServices
 {
   public static IServiceCollection AddAntiForgeryService(this IServiceCollection services)
   {

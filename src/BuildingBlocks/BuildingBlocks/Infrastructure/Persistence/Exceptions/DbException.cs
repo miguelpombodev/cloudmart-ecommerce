@@ -1,4 +1,4 @@
-namespace Identity.Infrastructure.Exceptions;
+namespace BuildingBlocks.Infrastructure.Persistence.Exceptions;
 
 public sealed class DbException : Exception
 {

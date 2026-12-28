@@ -1,6 +1,6 @@
-using BuildingBlocks.Authorization;
 using BuildingBlocks.Domain;
 using BuildingBlocks.Exceptions;
+using BuildingBlocks.Security.Authorization;
 
 namespace Identity.Domain.Entities;
 

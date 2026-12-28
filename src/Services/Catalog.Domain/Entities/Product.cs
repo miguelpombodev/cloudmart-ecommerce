@@ -38,6 +38,8 @@ public sealed class Product : Aggregate<Guid>
     BrandId = brandId;
     Tags = tags;
     IsActive = isActive;
+    CreatedAt = DateTimeOffset.UtcNow;
+    UpdatedAt = DateTimeOffset.UtcNow;
   }
 
   public Name Title { get; private set; }
@@ -61,27 +63,37 @@ public sealed class Product : Aggregate<Guid>
   public IReadOnlyList<Image> Images => _images.AsReadOnly();
 
   public static Product Create(
-    Name title,
+    string title,
     string sku,
     Guid categoryId,
     string description,
     List<string> tags,
     Guid brandId,
-    Money price,
+    decimal price,
+    string createdBy,
+    string currency = "EUR",
     int stockQuantity = 0,
     bool isActive = true)
   {
+    var name = Name.Create(title);
+    var money = Money.Create(price, currency);
+
     return new Product(
-      title,
+      name,
       sku,
       categoryId,
       description,
       tags,
       brandId,
-      price,
+      money,
       stockQuantity,
       isActive
-    ) { Id = Guid.NewGuid() };
+    )
+    {
+      Id = Guid.NewGuid(),
+      CreatedBy = createdBy,
+      UpdatedBy = createdBy
+    };
   }
 
   public void AddImage(Image image)

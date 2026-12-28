@@ -1,5 +1,5 @@
 using BuildingBlocks.Abstractions;
-using BuildingBlocks.Authorization;
+using BuildingBlocks.Security.Authorization;
 using Identity.Domain.Entities;
 using Identity.Domain.ValueObject;
 

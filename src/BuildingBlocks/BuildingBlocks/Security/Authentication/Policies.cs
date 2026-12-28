@@ -1,4 +1,4 @@
-namespace BuildingBlocks.Authorization;
+namespace BuildingBlocks.Security.Authorization;
 
 public static class Policies
 {

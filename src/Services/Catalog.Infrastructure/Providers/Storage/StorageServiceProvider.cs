@@ -12,35 +12,34 @@ namespace Catalog.Infrastructure.Providers.Storage;
 
 public sealed class StorageServiceProvider : IStorageProvider
 {
-  private readonly ILogger<StorageServiceProvider> _logger;
+  private const string ContainerName = "catalog-images";
+
+  private const string ImageContentType = "image/png";
 
   private readonly BlobServiceClient _client;
 
-  private const string ContainerName = "uploaded-users-avatars";
-
-  private const string ImageContentType = "image/png";
+  private readonly ILogger<StorageServiceProvider> _logger;
 
   public StorageServiceProvider(ILogger<StorageServiceProvider> logger, IOptions<StorageProvider> options)
   {
     StorageProvider storageProviderValues = options.Value;
-    BlobClientOptions blobClientOptions = new BlobClientOptions { Retry = { MaxRetries = 3, } };
+    var blobClientOptions = new BlobClientOptions { Retry = { MaxRetries = 3 } };
 
     _logger = logger;
 
     var credentials =
       new StorageSharedKeyCredential(storageProviderValues.AccountName, storageProviderValues.AccountKey);
 
-    _client = new
-    (
+    _client = new BlobServiceClient(
       new Uri(storageProviderValues.StorageUrl),
       credentials,
       blobClientOptions
     );
   }
 
-  public async Task<StorageUploadResponseDto> UploadImage(IFormFile file, CancellationToken ct)
+  public async Task<StorageUploadResponseDto> UploadImage(FileType type, IFormFile file, CancellationToken ct)
   {
-    string newFileName = NormalizeImageFileName();
+    string newFileName = NormalizeImageFileName(type, file.FileName);
 
     BlobContainerClient blobContainerClient = await CreateContainerIfNotExists(ct);
 
@@ -48,7 +47,7 @@ public sealed class StorageServiceProvider : IStorageProvider
       "Accessing Azure Blob Container [{BlobContainerName}]",
       blobContainerClient.Name.ToUpperInvariant());
 
-    BlobClient client =  RetrieveBlobClient(newFileName, blobContainerClient);
+    BlobClient client = RetrieveBlobClient(newFileName, blobContainerClient);
 
     _logger.LogInformation(
       "Create Blob client for file renamed as {BlobName}, and start to uploaded it",
@@ -105,6 +104,20 @@ public sealed class StorageServiceProvider : IStorageProvider
     return blobClient;
   }
 
-  private static string NormalizeImageFileName() =>
-    $"customer_xxx_{DateTimeOffset.UtcNow:yyyyMMddHHmmss}";
+  private static string NormalizeImageFileName(FileType type, string fileName)
+  {
+    string[] lowerFullFileName = fileName.ToLowerInvariant().Replace("-", "_").Replace(" ", "_").Split(".");
+
+    string filename = lowerFullFileName[0];
+    string extension = lowerFullFileName[1];
+
+    string newFileName = type switch
+    {
+      FileType.Image => $"img_{filename}_{DateTimeOffset.UtcNow:yyyyMMddHHmmss}.{extension}",
+      FileType.TextFile => $"txt_{filename}_{DateTimeOffset.UtcNow:yyyyMMddHHmmss}.{extension}",
+      _ => $"general_{filename}_{DateTimeOffset.UtcNow:yyyyMMddHHmmss}.{extension}"
+    };
+
+    return newFileName;
+  }
 }

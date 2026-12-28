@@ -1,5 +1,8 @@
 using BuildingBlocks.Extensions.API;
 using BuildingBlocks.Extensions.Infrastructure;
+using BuildingBlocks.Security.AntiForgery.Extensions;
+using BuildingBlocks.Security.Authentication.Extensions;
+using BuildingBlocks.Security.Authorization.Extensions;
 using Cloudmart.Identity;
 using Identity.Application;
 using Identity.Infrastructure;
@@ -16,25 +19,26 @@ builder.Services
   .AddProviderOptions(configuration)
   .AddTelemetryProviderConfiguration(configuration)
   .AddDatabaseConfigurations<ApplicationDbContext>(configuration, environment)
+  .AddUnitOfWorkService<ApplicationDbContext>()
   .AddRepositories()
   .AddMassTransitConfiguration(configuration)
   .AddProviders(configuration, builder.Environment)
   .AddJwtAuthenticationWithCookie(configuration)
-  .AddAuthenticationWithPolicies(builder.Environment)
+  .AddAuthorizationPolicies(builder.Environment)
   .AddNonHttpResilience()
   .AddStorageProviderResilience()
   .AddAntiForgeryService()
   .AddCQRSRegistration()
   .AddFluentValidationConfiguration()
   .AddServicesHealthChecks(configuration, environment)
-  .AddApiServices();
+  .AddApiServiceResources();
 
 
 WebApplication app = builder.Build();
 
 app
   .MapServicesHealthChecks(environment)
-  .UseApiServices();
+  .UseApiServiceResources(environment.ApplicationName);
 
 await app.RunAsync();
 

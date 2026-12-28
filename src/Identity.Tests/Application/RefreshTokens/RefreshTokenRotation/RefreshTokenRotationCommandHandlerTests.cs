@@ -1,5 +1,5 @@
 using BuildingBlocks.Abstractions;
-using BuildingBlocks.Infrastructure;
+using BuildingBlocks.Infrastructure.Persistence;
 using FluentAssertions;
 using Identity.Application.Abstractions.Auth;
 using Identity.Application.Abstractions.Repositories;
@@ -15,10 +15,13 @@ public class RefreshTokenRotationCommandHandlerTests
 {
   private readonly RefreshTokenRotationCommandHandler _handler;
 
-  private readonly Mock<IUserRepository> _repositoryMock;
-  private readonly Mock<ITokenService> _tokenServiceMock;
-  private readonly Mock<IUnitOfWork> _uowMock;
   private readonly Mock<ILogger<RefreshTokenRotationCommandHandler>> _loggerMock;
+
+  private readonly Mock<IUserRepository> _repositoryMock;
+
+  private readonly Mock<ITokenService> _tokenServiceMock;
+
+  private readonly Mock<IUnitOfWork> _uowMock;
 
   public RefreshTokenRotationCommandHandlerTests()
   {
@@ -47,7 +50,7 @@ public class RefreshTokenRotationCommandHandlerTests
     const string rawNewRefreshToken = "new-refresh-token";
     const string hashedNewRefreshToken = "hashed-new-refresh-token";
 
-    Identity.Domain.Entities.RefreshToken oldToken = Identity.Domain.Entities.RefreshToken.Create(
+    var oldToken = RefreshToken.Create(
       user.Id,
       hashedOldRefreshToken,
       DateTimeOffset.UtcNow.AddMinutes(10));
@@ -88,7 +91,7 @@ public class RefreshTokenRotationCommandHandlerTests
 
     _repositoryMock
       .Setup(x => x.AddRefreshToken(
-        It.IsAny<Identity.Domain.Entities.RefreshToken>(),
+        It.IsAny<RefreshToken>(),
         CancellationToken.None));
 
     _repositoryMock
@@ -137,7 +140,7 @@ public class RefreshTokenRotationCommandHandlerTests
 
     _repositoryMock.Verify(
       x => x.AddRefreshToken(
-        It.Is<Identity.Domain.Entities.RefreshToken>(token =>
+        It.Is<RefreshToken>(token =>
           token.UserId == user.Id &&
           token.Token == hashedNewRefreshToken),
         CancellationToken.None),
@@ -169,7 +172,7 @@ public class RefreshTokenRotationCommandHandlerTests
 
     _repositoryMock
       .Setup(x => x.RetrieveLastOldRefreshToken(hashedRefreshToken))
-      .ReturnsAsync((Identity.Domain.Entities.RefreshToken?)null);
+      .ReturnsAsync((RefreshToken?)null);
 
     // Act
     Result<RefreshTokenRotationResponse> result =
@@ -192,13 +195,13 @@ public class RefreshTokenRotationCommandHandlerTests
 
     _repositoryMock.Verify(
       x => x.AddRefreshToken(
-        It.IsAny<Identity.Domain.Entities.RefreshToken>(),
+        It.IsAny<RefreshToken>(),
         It.IsAny<CancellationToken>()),
       Times.Never);
 
     _repositoryMock.Verify(
       x => x.UpdateRefreshToken(
-        It.IsAny<Identity.Domain.Entities.RefreshToken>()),
+        It.IsAny<RefreshToken>()),
       Times.Never);
 
     _uowMock.Verify(
@@ -219,7 +222,7 @@ public class RefreshTokenRotationCommandHandlerTests
     const string hashedRefreshToken = "hashed-refresh-token";
     const string differentStoredToken = "different-hashed-token";
 
-    Identity.Domain.Entities.RefreshToken oldToken = Identity.Domain.Entities.RefreshToken.Create(
+    var oldToken = RefreshToken.Create(
       user.Id,
       differentStoredToken,
       DateTimeOffset.UtcNow.AddMinutes(10));
@@ -257,13 +260,13 @@ public class RefreshTokenRotationCommandHandlerTests
 
     _repositoryMock.Verify(
       x => x.AddRefreshToken(
-        It.IsAny<Identity.Domain.Entities.RefreshToken>(),
+        It.IsAny<RefreshToken>(),
         It.IsAny<CancellationToken>()),
       Times.Never);
 
     _repositoryMock.Verify(
       x => x.UpdateRefreshToken(
-        It.IsAny<Identity.Domain.Entities.RefreshToken>()),
+        It.IsAny<RefreshToken>()),
       Times.Never);
 
     _uowMock.Verify(
@@ -279,9 +282,9 @@ public class RefreshTokenRotationCommandHandlerTests
     const string rawRefreshToken = "old-refresh-token";
     const string hashedRefreshToken = "hashed-old-refresh-token";
 
-    Guid userId = Guid.NewGuid();
+    var userId = Guid.NewGuid();
 
-    Identity.Domain.Entities.RefreshToken oldToken = Identity.Domain.Entities.RefreshToken.Create(
+    var oldToken = RefreshToken.Create(
       userId,
       hashedRefreshToken,
       DateTimeOffset.UtcNow.AddMinutes(10));
@@ -323,13 +326,13 @@ public class RefreshTokenRotationCommandHandlerTests
 
     _repositoryMock.Verify(
       x => x.AddRefreshToken(
-        It.IsAny<Identity.Domain.Entities.RefreshToken>(),
+        It.IsAny<RefreshToken>(),
         It.IsAny<CancellationToken>()),
       Times.Never);
 
     _repositoryMock.Verify(
       x => x.UpdateRefreshToken(
-        It.IsAny<Identity.Domain.Entities.RefreshToken>()),
+        It.IsAny<RefreshToken>()),
       Times.Never);
 
     _uowMock.Verify(
@@ -349,7 +352,7 @@ public class RefreshTokenRotationCommandHandlerTests
     const string rawRefreshToken = "old-refresh-token";
     const string hashedRefreshToken = "hashed-old-refresh-token";
 
-    Identity.Domain.Entities.RefreshToken oldToken = Identity.Domain.Entities.RefreshToken.Create(
+    var oldToken = RefreshToken.Create(
       user.Id,
       hashedRefreshToken,
       DateTimeOffset.UtcNow.AddMinutes(10));
@@ -417,7 +420,7 @@ public class RefreshTokenRotationCommandHandlerTests
     const string rawNewRefreshToken = "new-refresh-token";
     const string hashedNewRefreshToken = "hashed-new-refresh-token";
 
-    Identity.Domain.Entities.RefreshToken oldToken = Identity.Domain.Entities.RefreshToken.Create(
+    var oldToken = RefreshToken.Create(
       user.Id,
       hashedOldRefreshToken,
       DateTimeOffset.UtcNow.AddMinutes(10));
@@ -466,7 +469,7 @@ public class RefreshTokenRotationCommandHandlerTests
     // Assert
     _repositoryMock.Verify(
       x => x.AddRefreshToken(
-        It.Is<Identity.Domain.Entities.RefreshToken>(token =>
+        It.Is<RefreshToken>(token =>
           token.UserId == user.Id &&
           token.Token == hashedNewRefreshToken),
         CancellationToken.None),
@@ -484,7 +487,7 @@ public class RefreshTokenRotationCommandHandlerTests
     const string rawRefreshToken = "old-refresh-token";
     const string hashedRefreshToken = "hashed-old-refresh-token";
 
-    Identity.Domain.Entities.RefreshToken oldToken = Identity.Domain.Entities.RefreshToken.Create(
+    var oldToken = RefreshToken.Create(
       user.Id,
       hashedRefreshToken,
       DateTimeOffset.UtcNow.AddMinutes(10));

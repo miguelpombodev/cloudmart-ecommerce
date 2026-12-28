@@ -1,3 +1,4 @@
+using BuildingBlocks.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -11,8 +12,8 @@ namespace BuildingBlocks.Extensions.Infrastructure;
 public static class DatabasesServices
 {
   /// <summary>
-  /// This method centralizes PostgreSQL databases configurations, so we don't need to worry about this configuration
-  /// as dedicated service or method call
+  ///   This method centralizes PostgreSQL databases configurations, so we don't need to worry about this configuration
+  ///   as dedicated service or method call
   /// </summary>
   /// <param name="services"></param>
   /// <param name="configuration"></param>
@@ -23,9 +24,10 @@ public static class DatabasesServices
     this IServiceCollection services,
     IConfiguration configuration,
     IWebHostEnvironment environment)
-  where TContext: DbContext
+    where TContext : DbContext
   {
     bool isDevelopment = environment.IsDevelopment();
+
     string connectionString =
       configuration.GetConnectionString("Database") ??
       throw new InvalidOperationException("No Connection String informed");
@@ -60,6 +62,14 @@ public static class DatabasesServices
       options.EnableSensitiveDataLogging(isDevelopment);
     });
 
+
+    return services;
+  }
+
+  public static IServiceCollection AddUnitOfWorkService<TContext>(this IServiceCollection services)
+    where TContext : DbContext
+  {
+    services.AddScoped<IUnitOfWork, UnitOfWork<TContext>>();
 
     return services;
   }
