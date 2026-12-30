@@ -1,4 +1,5 @@
 using BuildingBlocks.Abstractions;
+using BuildingBlocks.Infrastructure.Providers.Storage;
 using FluentAssertions;
 using Microsoft.Extensions.Logging;
 using Moq;
@@ -77,6 +78,7 @@ public class UpdateAvatarCommandHandlerTests
 
     _storageProviderMock.Verify(
       x => x.UploadImage(
+        FileType.Image,
         It.IsAny<IFormFile>(),
         It.IsAny<CancellationToken>()),
       Times.Never);
@@ -120,7 +122,7 @@ public class UpdateAvatarCommandHandlerTests
       .ReturnsAsync(user);
 
     _storageProviderMock
-      .Setup(x => x.UploadImage(file, CancellationToken.None))
+      .Setup(x => x.UploadImage(FileType.Image,file, CancellationToken.None))
       .ReturnsAsync(uploadedImage);
 
     _repositoryMock
@@ -141,7 +143,7 @@ public class UpdateAvatarCommandHandlerTests
     result.Value.status.Should().Be("created");
 
     _storageProviderMock.Verify(
-      x => x.UploadImage(file, CancellationToken.None),
+      x => x.UploadImage(FileType.Image,file, CancellationToken.None),
       Times.Once);
 
     _repositoryMock.Verify(
@@ -188,7 +190,7 @@ public class UpdateAvatarCommandHandlerTests
       .ReturnsAsync(user);
 
     _storageProviderMock
-      .Setup(x => x.UploadImage(file, CancellationToken.None))
+      .Setup(x => x.UploadImage(FileType.Image,file, CancellationToken.None))
       .ReturnsAsync(uploadedImage);
 
     _repositoryMock
@@ -219,7 +221,7 @@ public class UpdateAvatarCommandHandlerTests
       .Be("new-avatar.jpg");
 
     _storageProviderMock.Verify(
-      x => x.UploadImage(file, CancellationToken.None),
+      x => x.UploadImage(FileType.Image,file, CancellationToken.None),
       Times.Once);
 
     _repositoryMock.Verify(
@@ -267,7 +269,7 @@ public class UpdateAvatarCommandHandlerTests
       .ReturnsAsync(user);
 
     _storageProviderMock
-      .Setup(x => x.UploadImage(file, CancellationToken.None))
+      .Setup(x => x.UploadImage(FileType.Image,file, CancellationToken.None))
       .ReturnsAsync(uploadedImage);
 
     _uowMock
@@ -292,7 +294,7 @@ public class UpdateAvatarCommandHandlerTests
       .Be("Failed to update avatar. Please try again.");
 
     _storageProviderMock.Verify(
-      x => x.UploadImage(file, CancellationToken.None),
+      x => x.UploadImage(FileType.Image,file, CancellationToken.None),
       Times.Once);
 
     _uowMock.Verify(
@@ -332,7 +334,7 @@ public class UpdateAvatarCommandHandlerTests
       .ReturnsAsync(user);
 
     _storageProviderMock
-      .Setup(x => x.UploadImage(file, CancellationToken.None))
+      .Setup(x => x.UploadImage(FileType.Image,file, CancellationToken.None))
       .ReturnsAsync(uploadedImage);
 
     _repositoryMock
@@ -360,6 +362,7 @@ public class UpdateAvatarCommandHandlerTests
 
     _storageProviderMock.Verify(
       x => x.UploadImage(
+        FileType.Image,
         file,
         CancellationToken.None),
       Times.Once);
@@ -403,7 +406,7 @@ public class UpdateAvatarCommandHandlerTests
       .ReturnsAsync(user);
 
     _storageProviderMock
-      .Setup(x => x.UploadImage(file, CancellationToken.None))
+      .Setup(x => x.UploadImage(FileType.Image,file, CancellationToken.None))
       .ReturnsAsync(uploadedImage);
 
     _uowMock
